@@ -1,0 +1,79 @@
+\documentclass[10pt]{article}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage{benchtable}
+
+\begin{document}
+
+% 1. Multi-seed expl3 statistics
+T01: \bmseeds{10, 20, 30} \par
+T02: \bmseeds[pop=true,digits=2]{10, 20, 30} \par
+T03: \bmseeds[digits=1,unit=\%]{79.6, 82.1, 86.9, 85.4} \par
+T04: \bmseeds[show=minmax,digits=1]{79.6, 82.1, 86.9, 85.4} \par
+T05: \bmseeds[show=n,digits=1]{79.6, 82.1, 86.9, 85.4} \par
+T06: \bmseeds[digits=2]{42.5} \par
+T07: \bmseeds{} \par
+T08: \bmmean[digits=2]{1, 2, 3, 4} / \bmsd[digits=2]{1, 2, 3, 4} \par
+T09: \bmminmax[brackets=paren,digits=1]{5.0, 9.0, 7.0} \par
+
+% 2. Directional deltas, comparisons, and edge cases
+T10: \bmdelta{+7.3} ; \bmdelta{-1.4} ; \bmdelta{0} ; \bmdelta{-0.0} ; \bmdelta[dir=down,unit=\%]{-41.0} \par
+T11: \bmcompare[dir=up,digits=1]{86.9}{79.6} \par
+T12: \bmcompare[dir=down,mode=pct,digits=1]{41.0}{70.0} \par
+T13: \bmcompare[dir=down,mode=ratio,digits=1]{21}{97} \par
+T14: \bmcompare[dir=up,mode=ratio,digits=2]{120}{80} \par
+T15: \bmcompare[dir=up,mode=pct]{10}{0} ; \bmcompare[dir=down,mode=ratio]{0}{10} \par
+T16: \bmcompare[dir=up,digits=1]{1.0001}{1.0002} ; \bmcompare[dir=up,digits=2]{5}{3} \par
+T17: \bmcompare[dir=up,parens,compact,digits=1]{90}{85} \par
+
+% 3. Scores, CIs, costs, speedups, ranks, badges, bars, siunitx interop
+T18: \bmscore[best]{86.9}[1.2] ; \bmscore[second]{84.1}[0.9] ; \bmscore[worst]{61.0} \par
+T19: \bmci[best,unit=\%]{86.9}{85.2}{88.4} ; \bmci[brackets=paren]{79.6}{77.1}{81.9} \par
+T20: \bmcost{1.04} ; \bmcost[per=M,best]{0.33} ; \bmcost[currency=EUR~,per=run]{0.85} \par
+T21: \bmspeedup[best]{4.6} ; \bmrank{1} \bmrank{2} \bmrank{3} \bmrank{4} \par
+T22: \bmbadge[pass]{PASS} \bmbadge[fail]{FAIL} \bmbadge[warn]{PARTIAL} \bmbadge[info]{ZDR} \bmbadge[na]{N/A} \par
+T23: \bmbar[best,unit=\%]{86.9} ; \bmbar[label=false]{50} ; \bmbar[label-pos=left,min=0,max=10]{12} ; \bmbar[min=0,max=10]{-5} \par
+T24: \num{12345.6} ; \bmscore[best]{\num{86.9}}[1.2] \par
+
+% 4. Full benchtable environment with bmmetric, bmgroup, bmgroup*, bmbaseline, bmhighlight
+\begin{benchtable}{lrrrrr}
+  \textbf{System} &
+  \bmmetric[up,unit=\%]{Score} &
+  \bmmetric[down,unit=USD]{Cost} &
+  \bmmetric[down]{Calls} &
+  \bmmetric[up]{Gain} &
+  \textbf{Status} \\
+  \midrule
+  \bmgroup{6}{Reference baselines}
+  \bmbaseline Baseline A & \bmscore{79.6}[1.4] & \bmcost{1.80} & 97 & \bmna & \bmbadge[warn]{BASE} \\
+  Model B & \bmscore[second]{84.1}[0.9] & \bmcost[second]{1.20} & 52 & \bmcompare[up,digits=1]{84.1}{79.6} & \bmbadge[pass]{OK} \\
+  \bmgroup*{6}{Evaluated variants}
+  \bmhighlight Variant C & \bmscore[best]{86.9}[0.8] & \bmcost[best]{1.04} & 21 & \bmcompare[up,digits=1]{86.9}{79.6} & \bmbadge[pass]{PASS} \\
+\end{benchtable}
+
+\bigskip
+
+% 5. All themes + manual rules option
+\begin{benchtable}[theme=okabe,digits=2,best-style=boldcolor,second-style=italic,pm-style=script]{lr}
+  \textbf{Theme} & \bmmetric[up]{Value} \\
+  \midrule
+  Okabe & \bmscore[best]{91.25}[0.40] \\
+  Second & \bmscore[second]{88.10}[0.55] \\
+\end{benchtable}
+\quad
+\begin{benchtable}[theme=ocean]{lr}
+  \textbf{Theme} & \bmmetric[up]{Bar} \\
+  \midrule
+  Ocean & \bmbar[best]{75.0} \\
+\end{benchtable}
+\quad
+\begin{benchtable}[theme=arxiv]{lr}
+  \textbf{Theme} & \bmmetric[up]{Mono} \\
+  \midrule
+  ArXiv & \bmcompare[down,mode=pct,digits=1]{1.04}{1.80} \\
+\end{benchtable}
+
+\end{document}

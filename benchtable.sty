@@ -1,0 +1,1083 @@
+%%
+%% benchtable.sty
+%% Copyright (C) 2026 Foresight Labs
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008/05/04 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is Foresight Labs.
+%%
+%% Home page:  https://nodecode.ai/research
+%% Repository: https://github.com/nodecode-ai/benchtable
+%%
+
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesExplPackage{benchtable}{2026-12-02}{0.1.0}
+  {Publication-grade evaluation and benchmark tables}
+
+\RequirePackage{booktabs}
+\RequirePackage{xcolor}
+\RequirePackage{colortbl}
+\RequirePackage{array}
+
+% ============================================================================
+% 1. Color palettes and themes
+% ============================================================================
+
+\cs_new_protected:Npn \__benchtable_set_theme:n #1
+  {
+    \str_case:nnF {#1}
+      {
+        { color }
+          {
+            \definecolor{benchtable-pos}{HTML}{157347}
+            \definecolor{benchtable-neg}{HTML}{B42318}
+            \definecolor{benchtable-neu}{HTML}{5B6472}
+            \definecolor{benchtable-accent}{HTML}{C2410C}
+            \definecolor{benchtable-barfill}{HTML}{2B5C8F}
+            \definecolor{benchtable-bartrack}{HTML}{E5E7EB}
+            \definecolor{benchtable-baseline}{HTML}{F3F4F6}
+            \definecolor{benchtable-highlight}{HTML}{FFF7ED}
+            \definecolor{benchtable-group}{HTML}{EEF2F6}
+            \definecolor{benchtable-pass-bg}{HTML}{DCFCE7}
+            \definecolor{benchtable-pass-fg}{HTML}{166534}
+            \definecolor{benchtable-fail-bg}{HTML}{FEE2E2}
+            \definecolor{benchtable-fail-fg}{HTML}{991B1B}
+            \definecolor{benchtable-warn-bg}{HTML}{FEF3C7}
+            \definecolor{benchtable-warn-fg}{HTML}{92400E}
+            \definecolor{benchtable-info-bg}{HTML}{DBEAFE}
+            \definecolor{benchtable-info-fg}{HTML}{1E40AF}
+            \definecolor{benchtable-na-bg}{HTML}{F3F4F6}
+            \definecolor{benchtable-na-fg}{HTML}{4B5563}
+            \definecolor{benchtable-gold-bg}{HTML}{FEF3C7}
+            \definecolor{benchtable-gold-fg}{HTML}{92400E}
+            \definecolor{benchtable-silver-bg}{HTML}{E5E7EB}
+            \definecolor{benchtable-silver-fg}{HTML}{374151}
+            \definecolor{benchtable-bronze-bg}{HTML}{FFEDD5}
+            \definecolor{benchtable-bronze-fg}{HTML}{9A3412}
+          }
+        { okabe }
+          {
+            \definecolor{benchtable-pos}{HTML}{007E5C}
+            \definecolor{benchtable-neg}{HTML}{C04A00}
+            \definecolor{benchtable-neu}{HTML}{595959}
+            \definecolor{benchtable-accent}{HTML}{0072B2}
+            \definecolor{benchtable-barfill}{HTML}{0072B2}
+            \definecolor{benchtable-bartrack}{HTML}{E6E8EB}
+            \definecolor{benchtable-baseline}{HTML}{F3F4F6}
+            \definecolor{benchtable-highlight}{HTML}{EFF6FF}
+            \definecolor{benchtable-group}{HTML}{EEF2F6}
+            \definecolor{benchtable-pass-bg}{HTML}{D6F5EB}
+            \definecolor{benchtable-pass-fg}{HTML}{005C42}
+            \definecolor{benchtable-fail-bg}{HTML}{FCE4D6}
+            \definecolor{benchtable-fail-fg}{HTML}{9A3400}
+            \definecolor{benchtable-warn-bg}{HTML}{FFF4CC}
+            \definecolor{benchtable-warn-fg}{HTML}{7A5900}
+            \definecolor{benchtable-info-bg}{HTML}{DCEEFB}
+            \definecolor{benchtable-info-fg}{HTML}{004C78}
+            \definecolor{benchtable-na-bg}{HTML}{EFEFEF}
+            \definecolor{benchtable-na-fg}{HTML}{4A4A4A}
+            \definecolor{benchtable-gold-bg}{HTML}{FFF4CC}
+            \definecolor{benchtable-gold-fg}{HTML}{7A5900}
+            \definecolor{benchtable-silver-bg}{HTML}{E6E8EB}
+            \definecolor{benchtable-silver-fg}{HTML}{333333}
+            \definecolor{benchtable-bronze-bg}{HTML}{FCE4D6}
+            \definecolor{benchtable-bronze-fg}{HTML}{9A3400}
+          }
+        { ocean }
+          {
+            \definecolor{benchtable-pos}{HTML}{0F766E}
+            \definecolor{benchtable-neg}{HTML}{BE123C}
+            \definecolor{benchtable-neu}{HTML}{475569}
+            \definecolor{benchtable-accent}{HTML}{1D4ED8}
+            \definecolor{benchtable-barfill}{HTML}{0F4C81}
+            \definecolor{benchtable-bartrack}{HTML}{E2E8F0}
+            \definecolor{benchtable-baseline}{HTML}{F1F5F9}
+            \definecolor{benchtable-highlight}{HTML}{EFF6FF}
+            \definecolor{benchtable-group}{HTML}{EEF2F6}
+            \definecolor{benchtable-pass-bg}{HTML}{CCFBF1}
+            \definecolor{benchtable-pass-fg}{HTML}{115E59}
+            \definecolor{benchtable-fail-bg}{HTML}{FFE4E6}
+            \definecolor{benchtable-fail-fg}{HTML}{9F1239}
+            \definecolor{benchtable-warn-bg}{HTML}{FEF3C7}
+            \definecolor{benchtable-warn-fg}{HTML}{92400E}
+            \definecolor{benchtable-info-bg}{HTML}{DBEAFE}
+            \definecolor{benchtable-info-fg}{HTML}{1E3A8A}
+            \definecolor{benchtable-na-bg}{HTML}{F1F5F9}
+            \definecolor{benchtable-na-fg}{HTML}{475569}
+            \definecolor{benchtable-gold-bg}{HTML}{DBEAFE}
+            \definecolor{benchtable-gold-fg}{HTML}{1E3A8A}
+            \definecolor{benchtable-silver-bg}{HTML}{E2E8F0}
+            \definecolor{benchtable-silver-fg}{HTML}{334155}
+            \definecolor{benchtable-bronze-bg}{HTML}{CCFBF1}
+            \definecolor{benchtable-bronze-fg}{HTML}{115E59}
+          }
+        { arxiv }
+          {
+            \__benchtable_set_theme:n { mono }
+          }
+        { mono }
+          {
+            \definecolor{benchtable-pos}{HTML}{111111}
+            \definecolor{benchtable-neg}{HTML}{666666}
+            \definecolor{benchtable-neu}{HTML}{555555}
+            \definecolor{benchtable-accent}{HTML}{111111}
+            \definecolor{benchtable-barfill}{HTML}{333333}
+            \definecolor{benchtable-bartrack}{HTML}{E0E0E0}
+            \definecolor{benchtable-baseline}{HTML}{F2F2F2}
+            \definecolor{benchtable-highlight}{HTML}{EAEAEA}
+            \definecolor{benchtable-group}{HTML}{F5F5F5}
+            \definecolor{benchtable-pass-bg}{HTML}{DCDCDC}
+            \definecolor{benchtable-pass-fg}{HTML}{111111}
+            \definecolor{benchtable-fail-bg}{HTML}{F2F2F2}
+            \definecolor{benchtable-fail-fg}{HTML}{444444}
+            \definecolor{benchtable-warn-bg}{HTML}{E8E8E8}
+            \definecolor{benchtable-warn-fg}{HTML}{222222}
+            \definecolor{benchtable-info-bg}{HTML}{EBEBEB}
+            \definecolor{benchtable-info-fg}{HTML}{222222}
+            \definecolor{benchtable-na-bg}{HTML}{F5F5F5}
+            \definecolor{benchtable-na-fg}{HTML}{555555}
+            \definecolor{benchtable-gold-bg}{HTML}{D4D4D4}
+            \definecolor{benchtable-gold-fg}{HTML}{111111}
+            \definecolor{benchtable-silver-bg}{HTML}{E5E5E5}
+            \definecolor{benchtable-silver-fg}{HTML}{222222}
+            \definecolor{benchtable-bronze-bg}{HTML}{F0F0F0}
+            \definecolor{benchtable-bronze-fg}{HTML}{333333}
+          }
+      }
+      {
+        \msg_error:nnn { benchtable } { unknown-theme } {#1}
+      }
+  }
+
+\msg_new:nnnn { benchtable } { unknown-theme }
+  { Unknown~theme~'#1'. }
+  { Valid~themes~are~'color',~'okabe',~'ocean',~'arxiv',~and~'mono'. }
+
+\msg_new:nnnn { benchtable } { unknown-choice }
+  { Unknown~value~'#2'~for~option~'#1'. }
+  { Please~check~the~benchtable~documentation~for~supported~values. }
+
+% ============================================================================
+% 2. Global package options and configuration keys
+% ============================================================================
+
+\int_new:N  \l__benchtable_digits_int
+\dim_new:N  \l__benchtable_bar_width_dim
+\dim_new:N  \l__benchtable_bar_height_dim
+\fp_new:N   \l__benchtable_bar_min_fp
+\fp_new:N   \l__benchtable_bar_max_fp
+\tl_new:N   \l__benchtable_best_style_tl
+\tl_new:N   \l__benchtable_second_style_tl
+\tl_new:N   \l__benchtable_pm_style_tl
+\tl_new:N   \l__benchtable_row_stretch_tl
+\tl_new:N   \l__benchtable_currency_tl
+\tl_new:N   \l__benchtable_ci_brackets_tl
+\bool_new:N \l__benchtable_auto_rules_bool
+\tl_new:N   \l__benchtable_na_symbol_tl
+
+\keys_define:nn { benchtable }
+  {
+    theme .code:n = { \__benchtable_set_theme:n {#1} },
+    theme .initial:n = color,
+
+    digits .int_set:N = \l__benchtable_digits_int,
+    digits .initial:n = 1,
+
+    bar-width .dim_set:N = \l__benchtable_bar_width_dim,
+    bar-width .initial:n = 2.6em,
+
+    bar-height .dim_set:N = \l__benchtable_bar_height_dim,
+    bar-height .initial:n = 0.56em,
+
+    bar-min .fp_set:N = \l__benchtable_bar_min_fp,
+    bar-min .initial:n = 0,
+
+    bar-max .fp_set:N = \l__benchtable_bar_max_fp,
+    bar-max .initial:n = 100,
+
+    best-style .choices:nn = { bold, boldcolor, color }
+      { \tl_set_eq:NN \l__benchtable_best_style_tl \l_keys_choice_tl },
+    best-style .initial:n = bold,
+
+    second-style .choices:nn = { underline, italic, none }
+      { \tl_set_eq:NN \l__benchtable_second_style_tl \l_keys_choice_tl },
+    second-style .initial:n = underline,
+
+    pm-style .choices:nn = { inline, script }
+      { \tl_set_eq:NN \l__benchtable_pm_style_tl \l_keys_choice_tl },
+    pm-style .initial:n = inline,
+
+    row-stretch .tl_set:N = \l__benchtable_row_stretch_tl,
+    row-stretch .initial:n = 1.18,
+
+    currency .tl_set:N = \l__benchtable_currency_tl,
+    currency .initial:n = \ensuremath{\$},
+
+    ci-brackets .choices:nn = { square, paren }
+      { \tl_set_eq:NN \l__benchtable_ci_brackets_tl \l_keys_choice_tl },
+    ci-brackets .initial:n = square,
+
+    auto-rules .bool_set:N = \l__benchtable_auto_rules_bool,
+    auto-rules .initial:n = true,
+
+    na-symbol .tl_set:N = \l__benchtable_na_symbol_tl,
+    na-symbol .initial:n = --,
+  }
+
+\ProcessKeyOptions [ benchtable ]
+
+\NewDocumentCommand \benchsetup { m }
+  {
+    \keys_set:nn { benchtable } {#1}
+  }
+
+% ============================================================================
+% 3. Internal floating-point formatting and styling helpers
+% ============================================================================
+
+\fp_new:N  \l__benchtable_fmt_fp
+\tl_new:N  \l__benchtable_fmt_sign_tl
+\tl_new:N  \l__benchtable_fmt_dec_tl
+\seq_new:N \l__benchtable_fmt_parts_seq
+\tl_new:N  \l__benchtable_fmt_int_tl
+\tl_new:N  \l__benchtable_fmt_frac_tl
+\int_new:N \l__benchtable_fmt_pad_int
+
+% Formats fp expression #1 rounded to #2 decimal places with fixed trailing zeros.
+% Normalizes negative zero (-0.0) to positive zero (0.0).
+\cs_new_protected:Npn \__benchtable_format_fixed:nn #1#2
+  {
+    \fp_set:Nn \l__benchtable_fmt_fp { round( (#1) , #2 ) }
+    \fp_compare:nNnTF { \l__benchtable_fmt_fp } = { 0 }
+      {
+        \fp_zero:N \l__benchtable_fmt_fp
+        \tl_clear:N \l__benchtable_fmt_sign_tl
+      }
+      {
+        \fp_compare:nNnTF { \l__benchtable_fmt_fp } < { 0 }
+          {
+            \tl_set:Nn \l__benchtable_fmt_sign_tl { \ensuremath{-} }
+            \fp_set:Nn \l__benchtable_fmt_fp { abs(\l__benchtable_fmt_fp) }
+          }
+          {
+            \tl_clear:N \l__benchtable_fmt_sign_tl
+          }
+      }
+    \tl_set:Nx \l__benchtable_fmt_dec_tl { \fp_to_decimal:N \l__benchtable_fmt_fp }
+    \seq_set_split:NnV \l__benchtable_fmt_parts_seq { . } \l__benchtable_fmt_dec_tl
+    \tl_set:Nx \l__benchtable_fmt_int_tl { \seq_item:Nn \l__benchtable_fmt_parts_seq { 1 } }
+    \tl_if_empty:NT \l__benchtable_fmt_int_tl { \tl_set:Nn \l__benchtable_fmt_int_tl { 0 } }
+    \int_compare:nNnTF {#2} > { 0 }
+      {
+        \int_compare:nNnTF { \seq_count:N \l__benchtable_fmt_parts_seq } > { 1 }
+          { \tl_set:Nx \l__benchtable_fmt_frac_tl { \seq_item:Nn \l__benchtable_fmt_parts_seq { 2 } } }
+          { \tl_clear:N \l__benchtable_fmt_frac_tl }
+        \int_set:Nn \l__benchtable_fmt_pad_int { #2 - \tl_count:N \l__benchtable_fmt_frac_tl }
+        \tl_use:N \l__benchtable_fmt_sign_tl
+        \tl_use:N \l__benchtable_fmt_int_tl
+        .
+        \tl_use:N \l__benchtable_fmt_frac_tl
+        \int_compare:nNnT { \l__benchtable_fmt_pad_int } > { 0 }
+          { \prg_replicate:nn { \l__benchtable_fmt_pad_int } { 0 } }
+      }
+      {
+        \tl_use:N \l__benchtable_fmt_sign_tl
+        \tl_use:N \l__benchtable_fmt_int_tl
+      }
+  }
+
+% Applies rank styling (normal | best | second | worst) to content #2.
+\cs_new_protected:Npn \__benchtable_apply_rank:nn #1#2
+  {
+    \str_case:nnF {#1}
+      {
+        { best }
+          {
+            \str_case:Vn \l__benchtable_best_style_tl
+              {
+                { bold }      { \textbf{#2} }
+                { boldcolor } { \textcolor{benchtable-accent}{\textbf{#2}} }
+                { color }     { \textcolor{benchtable-accent}{#2} }
+              }
+          }
+        { second }
+          {
+            \str_case:Vn \l__benchtable_second_style_tl
+              {
+                { underline } { \underline{#2} }
+                { italic }    { \textit{#2} }
+                { none }      { #2 }
+              }
+          }
+        { worst }
+          {
+            \textcolor{benchtable-neu}{#2}
+          }
+      }
+      { #2 }
+  }
+
+\cs_generate_variant:Nn \__benchtable_apply_rank:nn { Vn }
+
+% Formats +/- uncertainty part #1 according to pm-style.
+\cs_new_protected:Npn \__benchtable_format_pm:n #1
+  {
+    \str_case:Vn \l__benchtable_pm_style_tl
+      {
+        { inline }
+          {
+            \hspace{0.18em}{\scriptsize\textcolor{benchtable-neu}{\ensuremath{\pm}\hspace{0.12em}#1}}
+          }
+        { script }
+          {
+            \textsubscript{\textcolor{benchtable-neu}{\ensuremath{\pm}#1}}
+          }
+      }
+  }
+
+% ============================================================================
+% 4. Table environment and structural helpers
+% ============================================================================
+
+\NewDocumentEnvironment { benchtable } { O{} m }
+  {
+    \group_begin:
+    \tl_if_blank:nF {#1} { \keys_set:nn { benchtable } {#1} }
+    \renewcommand{\arraystretch}{\l__benchtable_row_stretch_tl}
+    \begin{tabular}{#2}
+    \bool_if:NT \l__benchtable_auto_rules_bool { \toprule }
+  }
+  {
+    \bool_if:NT \l__benchtable_auto_rules_bool { \bottomrule }
+    \end{tabular}
+    \group_end:
+  }
+
+% Section divider row inside a benchmark table (expandable so \noalign / \omit work)
+%   \bmgroup{<ncols>}{<Title>}   - clean divider
+%   \bmgroup*{<ncols>}{<Title>}  - shaded divider band
+\NewExpandableDocumentCommand \bmgroup { s m m }
+  {
+    \addlinespace[4pt]
+    \IfBooleanTF {#1}
+      {
+        \rowcolor{benchtable-group}
+        \multicolumn{#2}{l}{\textbf{\footnotesize\textcolor{benchtable-neu}{#3}}}
+      }
+      {
+        \multicolumn{#2}{l}{\textbf{\footnotesize\textcolor{benchtable-neu}{#3}}}
+      }
+    \\[2pt]
+  }
+
+% Expandable row emphasis helpers (must expand before \halign opens cell)
+\NewExpandableDocumentCommand \bmbaseline { }
+  {
+    \rowcolor{benchtable-baseline}
+  }
+
+\NewExpandableDocumentCommand \bmhighlight { }
+  {
+    \rowcolor{benchtable-highlight}
+  }
+
+\NewDocumentCommand \bmna { }
+  {
+    \textcolor{benchtable-neu}{\l__benchtable_na_symbol_tl}
+  }
+
+% Column header formatter with optional direction arrow and unit
+\tl_new:N \l__benchtable_metric_dir_tl
+\tl_new:N \l__benchtable_metric_unit_tl
+\tl_new:N \l__benchtable_metric_align_tl
+
+\keys_define:nn { benchtable / metric }
+  {
+    dir .choices:nn = { up, down, none }
+      { \tl_set_eq:NN \l__benchtable_metric_dir_tl \l_keys_choice_tl },
+    dir .initial:n = none,
+    up   .meta:n = { dir = up },
+    down .meta:n = { dir = down },
+
+    unit .tl_set:N = \l__benchtable_metric_unit_tl,
+    unit .initial:n = {},
+
+    align .choices:nn = { l, c, r }
+      { \tl_set_eq:NN \l__benchtable_metric_align_tl \l_keys_choice_tl },
+    align .initial:n = c,
+  }
+
+\NewDocumentCommand \bmmetric { O{} m }
+  {
+    \group_begin:
+    \keys_set:nn { benchtable / metric } { dir = none, unit = {}, align = c, #1 }
+    \tl_set:Nn \l_tmpa_tl
+      {
+        \textbf{#2}
+        \str_case:Vn \l__benchtable_metric_dir_tl
+          {
+            { up }   { \hspace{0.16em}\textcolor{benchtable-neu}{\ensuremath{\uparrow}} }
+            { down } { \hspace{0.16em}\textcolor{benchtable-neu}{\ensuremath{\downarrow}} }
+          }
+      }
+    \tl_if_blank:VTF \l__benchtable_metric_unit_tl
+      { \l_tmpa_tl }
+      {
+        \str_case:Vn \l__benchtable_metric_align_tl
+          {
+            { l }
+              {
+                \begin{tabular}[b]{@{}l@{}}
+                  \l_tmpa_tl \\[-2pt]
+                  {\scriptsize\textcolor{benchtable-neu}{(\l__benchtable_metric_unit_tl)}}
+                \end{tabular}
+              }
+            { c }
+              {
+                \begin{tabular}[b]{@{}c@{}}
+                  \l_tmpa_tl \\[-2pt]
+                  {\scriptsize\textcolor{benchtable-neu}{(\l__benchtable_metric_unit_tl)}}
+                \end{tabular}
+              }
+            { r }
+              {
+                \begin{tabular}[b]{@{}r@{}}
+                  \l_tmpa_tl \\[-2pt]
+                  {\scriptsize\textcolor{benchtable-neu}{(\l__benchtable_metric_unit_tl)}}
+                \end{tabular}
+              }
+          }
+      }
+    \group_end:
+  }
+
+% ============================================================================
+% 5. Score, confidence interval, and multi-seed aggregation macros
+% ============================================================================
+
+\tl_new:N   \l__benchtable_score_rank_tl
+\tl_new:N   \l__benchtable_score_unit_tl
+\tl_new:N   \l__benchtable_score_brackets_tl
+\tl_new:N   \l__benchtable_seeds_show_tl
+\bool_new:N \l__benchtable_seeds_pop_bool
+\int_new:N  \l__benchtable_local_digits_int
+
+\keys_define:nn { benchtable / score }
+  {
+    rank .choices:nn = { normal, best, second, worst }
+      { \tl_set_eq:NN \l__benchtable_score_rank_tl \l_keys_choice_tl },
+    rank .initial:n = normal,
+    best   .meta:n = { rank = best },
+    second .meta:n = { rank = second },
+    worst  .meta:n = { rank = worst },
+
+    unit .tl_set:N = \l__benchtable_score_unit_tl,
+    unit .initial:n = {},
+
+    pm-style .choices:nn = { inline, script }
+      { \tl_set_eq:NN \l__benchtable_pm_style_tl \l_keys_choice_tl },
+
+    brackets .choices:nn = { square, paren }
+      { \tl_set_eq:NN \l__benchtable_score_brackets_tl \l_keys_choice_tl },
+
+    digits .int_set:N = \l__benchtable_local_digits_int,
+
+    pop .bool_set:N = \l__benchtable_seeds_pop_bool,
+    pop .initial:n = false,
+
+    show .choices:nn = { pm, minmax, mean, sd, n }
+      { \tl_set_eq:NN \l__benchtable_seeds_show_tl \l_keys_choice_tl },
+    show .initial:n = pm,
+  }
+
+% \bmscore[opts]{value}[optional sd]
+\NewDocumentCommand \bmscore { O{} m o }
+  {
+    \group_begin:
+    \keys_set:nn { benchtable / score } { rank = normal, unit = {}, #1 }
+    \__benchtable_apply_rank:Vn \l__benchtable_score_rank_tl
+      { #2 \tl_use:N \l__benchtable_score_unit_tl }
+    \IfValueT {#3}
+      {
+        \tl_if_blank:nF {#3}
+          { \__benchtable_format_pm:n {#3} }
+      }
+    \group_end:
+  }
+
+% \bmci[opts]{value}{low}{high}
+\NewDocumentCommand \bmci { O{} m m m }
+  {
+    \group_begin:
+    \tl_set_eq:NN \l__benchtable_score_brackets_tl \l__benchtable_ci_brackets_tl
+    \keys_set:nn { benchtable / score } { rank = normal, unit = {}, #1 }
+    \__benchtable_apply_rank:Vn \l__benchtable_score_rank_tl
+      { #2 \tl_use:N \l__benchtable_score_unit_tl }
+    \hspace{0.22em}%
+    {\scriptsize\textcolor{benchtable-neu}{%
+      \str_case:Vn \l__benchtable_score_brackets_tl
+        {
+          { square } { [#3,\hspace{0.15em}#4] }
+          { paren }  { (#3,\hspace{0.15em}#4) }
+        }%
+    }}
+    \group_end:
+  }
+
+% Multi-seed statistical accumulator in expl3
+\int_new:N \l__benchtable_n_int
+\fp_new:N  \l__benchtable_sum_fp
+\fp_new:N  \l__benchtable_mean_fp
+\fp_new:N  \l__benchtable_ss_fp
+\fp_new:N  \l__benchtable_sd_fp
+\fp_new:N  \l__benchtable_min_fp
+\fp_new:N  \l__benchtable_max_fp
+\fp_new:N  \l__benchtable_item_fp
+
+\cs_new_protected:Npn \__benchtable_compute_stats:n #1
+  {
+    \int_zero:N \l__benchtable_n_int
+    \fp_zero:N  \l__benchtable_sum_fp
+    \fp_zero:N  \l__benchtable_ss_fp
+    \clist_map_inline:nn {#1}
+      {
+        \tl_if_blank:nF {##1}
+          {
+            \fp_set:Nn \l__benchtable_item_fp {##1}
+            \int_incr:N \l__benchtable_n_int
+            \fp_add:Nn \l__benchtable_sum_fp { \l__benchtable_item_fp }
+            \int_compare:nNnTF { \l__benchtable_n_int } = { 1 }
+              {
+                \fp_set_eq:NN \l__benchtable_min_fp \l__benchtable_item_fp
+                \fp_set_eq:NN \l__benchtable_max_fp \l__benchtable_item_fp
+              }
+              {
+                \fp_compare:nNnT { \l__benchtable_item_fp } < { \l__benchtable_min_fp }
+                  { \fp_set_eq:NN \l__benchtable_min_fp \l__benchtable_item_fp }
+                \fp_compare:nNnT { \l__benchtable_item_fp } > { \l__benchtable_max_fp }
+                  { \fp_set_eq:NN \l__benchtable_max_fp \l__benchtable_item_fp }
+              }
+          }
+      }
+    \int_compare:nNnT { \l__benchtable_n_int } > { 0 }
+      {
+        \fp_set:Nn \l__benchtable_mean_fp
+          { \l__benchtable_sum_fp / \l__benchtable_n_int }
+        \clist_map_inline:nn {#1}
+          {
+            \tl_if_blank:nF {##1}
+              {
+                \fp_set:Nn \l__benchtable_item_fp { (##1) - \l__benchtable_mean_fp }
+                \fp_add:Nn \l__benchtable_ss_fp { \l__benchtable_item_fp * \l__benchtable_item_fp }
+              }
+          }
+        \int_compare:nNnTF { \l__benchtable_n_int } > { 1 }
+          {
+            \bool_if:NTF \l__benchtable_seeds_pop_bool
+              {
+                \fp_set:Nn \l__benchtable_sd_fp
+                  { sqrt( \l__benchtable_ss_fp / \l__benchtable_n_int ) }
+              }
+              {
+                \fp_set:Nn \l__benchtable_sd_fp
+                  { sqrt( \l__benchtable_ss_fp / ( \l__benchtable_n_int - 1 ) ) }
+              }
+          }
+          {
+            \fp_zero:N \l__benchtable_sd_fp
+          }
+      }
+  }
+
+% \bmseeds[opts]{v1, v2, v3, ...}
+\NewDocumentCommand \bmseeds { O{} m }
+  {
+    \group_begin:
+    \int_set_eq:NN \l__benchtable_local_digits_int \l__benchtable_digits_int
+    \tl_set_eq:NN \l__benchtable_score_brackets_tl \l__benchtable_ci_brackets_tl
+    \keys_set:nn { benchtable / score } { rank = normal, unit = {}, pop = false, show = pm, #1 }
+    \__benchtable_compute_stats:n {#2}
+    \int_compare:nNnTF { \l__benchtable_n_int } = { 0 }
+      { \bmna }
+      {
+        \str_case:Vn \l__benchtable_seeds_show_tl
+          {
+            { pm }
+              {
+                \__benchtable_apply_rank:Vn \l__benchtable_score_rank_tl
+                  {
+                    \__benchtable_format_fixed:nn { \l__benchtable_mean_fp } { \l__benchtable_local_digits_int }
+                    \tl_use:N \l__benchtable_score_unit_tl
+                  }
+                \int_compare:nNnT { \l__benchtable_n_int } > { 1 }
+                  {
+                    \__benchtable_format_pm:n
+                      { \__benchtable_format_fixed:nn { \l__benchtable_sd_fp } { \l__benchtable_local_digits_int } }
+                  }
+              }
+            { n }
+              {
+                \__benchtable_apply_rank:Vn \l__benchtable_score_rank_tl
+                  {
+                    \__benchtable_format_fixed:nn { \l__benchtable_mean_fp } { \l__benchtable_local_digits_int }
+                    \tl_use:N \l__benchtable_score_unit_tl
+                  }
+                \int_compare:nNnT { \l__benchtable_n_int } > { 1 }
+                  {
+                    \__benchtable_format_pm:n
+                      { \__benchtable_format_fixed:nn { \l__benchtable_sd_fp } { \l__benchtable_local_digits_int } }
+                  }
+                \hspace{0.2em}{\scriptsize\textcolor{benchtable-neu}{(n=\int_use:N \l__benchtable_n_int)}}
+              }
+            { minmax }
+              {
+                \__benchtable_apply_rank:Vn \l__benchtable_score_rank_tl
+                  {
+                    \__benchtable_format_fixed:nn { \l__benchtable_mean_fp } { \l__benchtable_local_digits_int }
+                    \tl_use:N \l__benchtable_score_unit_tl
+                  }
+                \hspace{0.22em}%
+                {\scriptsize\textcolor{benchtable-neu}{%
+                  \str_case:Vn \l__benchtable_score_brackets_tl
+                    {
+                      { square }
+                        {
+                          [\__benchtable_format_fixed:nn { \l__benchtable_min_fp } { \l__benchtable_local_digits_int },%
+                           \hspace{0.15em}%
+                           \__benchtable_format_fixed:nn { \l__benchtable_max_fp } { \l__benchtable_local_digits_int }]
+                        }
+                      { paren }
+                        {
+                          (\__benchtable_format_fixed:nn { \l__benchtable_min_fp } { \l__benchtable_local_digits_int },%
+                           \hspace{0.15em}%
+                           \__benchtable_format_fixed:nn { \l__benchtable_max_fp } { \l__benchtable_local_digits_int })
+                        }
+                    }%
+                }}
+              }
+            { mean }
+              {
+                \__benchtable_apply_rank:Vn \l__benchtable_score_rank_tl
+                  {
+                    \__benchtable_format_fixed:nn { \l__benchtable_mean_fp } { \l__benchtable_local_digits_int }
+                    \tl_use:N \l__benchtable_score_unit_tl
+                  }
+              }
+            { sd }
+              {
+                \__benchtable_format_fixed:nn { \l__benchtable_sd_fp } { \l__benchtable_local_digits_int }
+              }
+          }
+      }
+    \group_end:
+  }
+
+\NewDocumentCommand \bmmean { O{} m }
+  { \bmseeds[show=mean,#1]{#2} }
+
+\NewDocumentCommand \bmsd { O{} m }
+  { \bmseeds[show=sd,#1]{#2} }
+
+\NewDocumentCommand \bmminmax { O{} m }
+  { \bmseeds[show=minmax,#1]{#2} }
+
+% ============================================================================
+% 6. Directional deltas and automated comparisons
+% ============================================================================
+
+\tl_new:N   \l__benchtable_delta_dir_tl
+\tl_new:N   \l__benchtable_delta_unit_tl
+\tl_new:N   \l__benchtable_delta_mode_tl
+\bool_new:N \l__benchtable_delta_parens_bool
+\bool_new:N \l__benchtable_delta_compact_bool
+\bool_new:N \l__benchtable_delta_round_bool
+\int_new:N  \l__benchtable_delta_digits_int
+\fp_new:N   \l__benchtable_delta_val_fp
+\fp_new:N   \l__benchtable_cmp_a_fp
+\fp_new:N   \l__benchtable_cmp_b_fp
+\tl_new:N   \l__benchtable_delta_color_tl
+
+\keys_define:nn { benchtable / delta }
+  {
+    dir .choices:nn = { up, down }
+      { \tl_set_eq:NN \l__benchtable_delta_dir_tl \l_keys_choice_tl },
+    dir .initial:n = up,
+    up     .meta:n = { dir = up },
+    down   .meta:n = { dir = down },
+    higher .meta:n = { dir = up },
+    lower  .meta:n = { dir = down },
+
+    mode .choices:nn = { diff, pct, ratio }
+      { \tl_set_eq:NN \l__benchtable_delta_mode_tl \l_keys_choice_tl },
+    mode .initial:n = diff,
+    diff  .meta:n = { mode = diff },
+    pct   .meta:n = { mode = pct },
+    ratio .meta:n = { mode = ratio },
+
+    unit .tl_set:N = \l__benchtable_delta_unit_tl,
+    unit .initial:n = {},
+
+    parens  .bool_set:N = \l__benchtable_delta_parens_bool,
+    parens  .initial:n = false,
+
+    compact .bool_set:N = \l__benchtable_delta_compact_bool,
+    compact .initial:n = false,
+
+    digits .code:n =
+      {
+        \int_set:Nn \l__benchtable_delta_digits_int {#1}
+        \bool_set_true:N \l__benchtable_delta_round_bool
+      },
+  }
+
+\tl_new:N \l__benchtable_delta_raw_tl
+
+\cs_new_protected:Npn \__benchtable_render_signed_delta:N #1
+  {
+    \fp_set:Nn \l__benchtable_delta_val_fp
+      {
+        \bool_if:NTF \l__benchtable_delta_round_bool
+          { round( #1 , \l__benchtable_delta_digits_int ) }
+          { #1 }
+      }
+    \fp_compare:nNnTF { abs(\l__benchtable_delta_val_fp) } < { 1e-12 }
+      {
+        \tl_set:Nn \l__benchtable_delta_color_tl { benchtable-neu }
+        \fp_zero:N \l__benchtable_delta_val_fp
+      }
+      {
+        \fp_compare:nNnTF { \l__benchtable_delta_val_fp } > { 0 }
+          {
+            \str_if_eq:VnTF \l__benchtable_delta_dir_tl { up }
+              { \tl_set:Nn \l__benchtable_delta_color_tl { benchtable-pos } }
+              { \tl_set:Nn \l__benchtable_delta_color_tl { benchtable-neg } }
+          }
+          {
+            \str_if_eq:VnTF \l__benchtable_delta_dir_tl { down }
+              { \tl_set:Nn \l__benchtable_delta_color_tl { benchtable-pos } }
+              { \tl_set:Nn \l__benchtable_delta_color_tl { benchtable-neg } }
+          }
+      }
+    \group_begin:
+    \bool_if:NT \l__benchtable_delta_compact_bool { \scriptsize }
+    \textcolor{\l__benchtable_delta_color_tl}{%
+      \bool_if:NT \l__benchtable_delta_parens_bool { ( }%
+      \fp_compare:nNnT { \l__benchtable_delta_val_fp } > { 0 } { \ensuremath{+} }%
+      \bool_if:NTF \l__benchtable_delta_round_bool
+        { \__benchtable_format_fixed:nn { \l__benchtable_delta_val_fp } { \l__benchtable_delta_digits_int } }
+        {
+          \tl_if_blank:VTF \l__benchtable_delta_raw_tl
+            {
+              \fp_compare:nNnTF { \l__benchtable_delta_val_fp } < { 0 }
+                { \ensuremath{-}\fp_to_decimal:n { abs(\l__benchtable_delta_val_fp) } }
+                { \fp_to_decimal:N \l__benchtable_delta_val_fp }
+            }
+            {
+              \fp_compare:nNnT { \l__benchtable_delta_val_fp } < { 0 } { \ensuremath{-} }%
+              \tl_use:N \l__benchtable_delta_raw_tl
+            }
+        }%
+      \tl_use:N \l__benchtable_delta_unit_tl
+      \bool_if:NT \l__benchtable_delta_parens_bool { ) }%
+    }
+    \group_end:
+  }
+
+% \bmdelta[opts]{signed-number}
+\NewDocumentCommand \bmdelta { O{} m }
+  {
+    \group_begin:
+    \int_set_eq:NN \l__benchtable_delta_digits_int \l__benchtable_digits_int
+    \bool_set_false:N \l__benchtable_delta_round_bool
+    \keys_set:nn { benchtable / delta }
+      { dir = up, unit = {}, parens = false, compact = false, #1 }
+    \fp_set:Nn \l__benchtable_delta_val_fp {#2}
+    \tl_set:Nn \l__benchtable_delta_raw_tl {#2}
+    \tl_trim_spaces:N \l__benchtable_delta_raw_tl
+    \tl_remove_once:Nn \l__benchtable_delta_raw_tl { + }
+    \tl_remove_once:Nn \l__benchtable_delta_raw_tl { - }
+    \__benchtable_render_signed_delta:N \l__benchtable_delta_val_fp
+    \group_end:
+  }
+
+% \bmcompare[opts]{candidate}{baseline}
+\NewDocumentCommand \bmcompare { O{} m m }
+  {
+    \group_begin:
+    \int_set_eq:NN \l__benchtable_delta_digits_int \l__benchtable_digits_int
+    \bool_set_true:N \l__benchtable_delta_round_bool
+    \keys_set:nn { benchtable / delta }
+      { dir = up, mode = diff, unit = {}, parens = false, compact = false, #1 }
+    \fp_set:Nn \l__benchtable_cmp_a_fp {#2}
+    \fp_set:Nn \l__benchtable_cmp_b_fp {#3}
+    \str_case:Vn \l__benchtable_delta_mode_tl
+      {
+        { diff }
+          {
+            \fp_set:Nn \l__benchtable_delta_val_fp
+              { \l__benchtable_cmp_a_fp - \l__benchtable_cmp_b_fp }
+            \__benchtable_render_signed_delta:N \l__benchtable_delta_val_fp
+          }
+        { pct }
+          {
+            \fp_compare:nNnTF { abs(\l__benchtable_cmp_b_fp) } < { 1e-12 }
+              { \bmna }
+              {
+                \tl_if_blank:VT \l__benchtable_delta_unit_tl
+                  { \tl_set:Nn \l__benchtable_delta_unit_tl { \% } }
+                \fp_set:Nn \l__benchtable_delta_val_fp
+                  { 100 * (\l__benchtable_cmp_a_fp - \l__benchtable_cmp_b_fp) / abs(\l__benchtable_cmp_b_fp) }
+                \__benchtable_render_signed_delta:N \l__benchtable_delta_val_fp
+              }
+          }
+        { ratio }
+          {
+            \str_if_eq:VnTF \l__benchtable_delta_dir_tl { up }
+              {
+                \fp_compare:nNnTF { abs(\l__benchtable_cmp_b_fp) } < { 1e-12 }
+                  { \bmna }
+                  {
+                    \fp_set:Nn \l__benchtable_delta_val_fp
+                      { \l__benchtable_cmp_a_fp / \l__benchtable_cmp_b_fp }
+                    \__benchtable_render_ratio:N \l__benchtable_delta_val_fp
+                  }
+              }
+              {
+                \fp_compare:nNnTF { abs(\l__benchtable_cmp_a_fp) } < { 1e-12 }
+                  { \bmna }
+                  {
+                    \fp_set:Nn \l__benchtable_delta_val_fp
+                      { \l__benchtable_cmp_b_fp / \l__benchtable_cmp_a_fp }
+                    \__benchtable_render_ratio:N \l__benchtable_delta_val_fp
+                  }
+              }
+          }
+      }
+    \group_end:
+  }
+
+\cs_new_protected:Npn \__benchtable_render_ratio:N #1
+  {
+    \fp_set:Nn \l__benchtable_delta_val_fp { round( #1 , \l__benchtable_delta_digits_int ) }
+    \fp_compare:nNnTF { abs(\l__benchtable_delta_val_fp - 1) } < { 1e-12 }
+      { \tl_set:Nn \l__benchtable_delta_color_tl { benchtable-neu } }
+      {
+        \fp_compare:nNnTF { \l__benchtable_delta_val_fp } > { 1 }
+          { \tl_set:Nn \l__benchtable_delta_color_tl { benchtable-pos } }
+          { \tl_set:Nn \l__benchtable_delta_color_tl { benchtable-neg } }
+      }
+    \group_begin:
+    \bool_if:NT \l__benchtable_delta_compact_bool { \scriptsize }
+    \textcolor{\l__benchtable_delta_color_tl}{%
+      \bool_if:NT \l__benchtable_delta_parens_bool { ( }%
+      \__benchtable_format_fixed:nn { \l__benchtable_delta_val_fp } { \l__benchtable_delta_digits_int }%
+      \ensuremath{\times}%
+      \bool_if:NT \l__benchtable_delta_parens_bool { ) }%
+    }
+    \group_end:
+  }
+
+% ============================================================================
+% 7. Pure-vector inline score bars (zero TikZ required)
+% ============================================================================
+
+\fp_new:N   \l__benchtable_lbar_min_fp
+\fp_new:N   \l__benchtable_lbar_max_fp
+\fp_new:N   \l__benchtable_lbar_frac_fp
+\dim_new:N  \l__benchtable_lbar_width_dim
+\dim_new:N  \l__benchtable_lbar_height_dim
+\dim_new:N  \l__benchtable_lbar_fill_dim
+\dim_new:N  \l__benchtable_lbar_rem_dim
+\tl_new:N   \l__benchtable_lbar_color_tl
+\tl_new:N   \l__benchtable_lbar_rank_tl
+\tl_new:N   \l__benchtable_lbar_unit_tl
+\tl_new:N   \l__benchtable_lbar_label_pos_tl
+\bool_new:N \l__benchtable_lbar_label_bool
+\bool_new:N \l__benchtable_lbar_custom_color_bool
+
+\keys_define:nn { benchtable / bar }
+  {
+    min .fp_set:N = \l__benchtable_lbar_min_fp,
+    max .fp_set:N = \l__benchtable_lbar_max_fp,
+    width  .dim_set:N = \l__benchtable_lbar_width_dim,
+    height .dim_set:N = \l__benchtable_lbar_height_dim,
+
+    color .code:n =
+      {
+        \tl_set:Nn \l__benchtable_lbar_color_tl {#1}
+        \bool_set_true:N \l__benchtable_lbar_custom_color_bool
+      },
+
+    rank .choices:nn = { normal, best, second, worst }
+      { \tl_set_eq:NN \l__benchtable_lbar_rank_tl \l_keys_choice_tl },
+    best   .meta:n = { rank = best },
+    second .meta:n = { rank = second },
+    worst  .meta:n = { rank = worst },
+
+    label .bool_set:N = \l__benchtable_lbar_label_bool,
+    label .initial:n = true,
+
+    label-pos .choices:nn = { right, left }
+      { \tl_set_eq:NN \l__benchtable_lbar_label_pos_tl \l_keys_choice_tl },
+    label-pos .initial:n = right,
+
+    unit .tl_set:N = \l__benchtable_lbar_unit_tl,
+    unit .initial:n = {},
+  }
+
+\NewDocumentCommand \bmbar { O{} m }
+  {
+    \group_begin:
+    \fp_set_eq:NN  \l__benchtable_lbar_min_fp    \l__benchtable_bar_min_fp
+    \fp_set_eq:NN  \l__benchtable_lbar_max_fp    \l__benchtable_bar_max_fp
+    \dim_set_eq:NN \l__benchtable_lbar_width_dim  \l__benchtable_bar_width_dim
+    \dim_set_eq:NN \l__benchtable_lbar_height_dim \l__benchtable_bar_height_dim
+    \tl_set:Nn     \l__benchtable_lbar_color_tl   { benchtable-barfill }
+    \bool_set_false:N \l__benchtable_lbar_custom_color_bool
+    \keys_set:nn { benchtable / bar }
+      { rank = normal, label = true, label-pos = right, unit = {}, #1 }
+    \bool_if:NF \l__benchtable_lbar_custom_color_bool
+      {
+        \str_if_eq:VnT \l__benchtable_lbar_rank_tl { best }
+          { \tl_set:Nn \l__benchtable_lbar_color_tl { benchtable-accent } }
+        \str_if_eq:VnT \l__benchtable_lbar_rank_tl { worst }
+          { \tl_set:Nn \l__benchtable_lbar_color_tl { benchtable-neu } }
+      }
+    \fp_compare:nNnTF { \l__benchtable_lbar_max_fp } > { \l__benchtable_lbar_min_fp }
+      {
+        \fp_set:Nn \l__benchtable_lbar_frac_fp
+          { ((#2) - \l__benchtable_lbar_min_fp) / (\l__benchtable_lbar_max_fp - \l__benchtable_lbar_min_fp) }
+      }
+      { \fp_zero:N \l__benchtable_lbar_frac_fp }
+    \fp_compare:nNnT { \l__benchtable_lbar_frac_fp } < { 0 } { \fp_zero:N \l__benchtable_lbar_frac_fp }
+    \fp_compare:nNnT { \l__benchtable_lbar_frac_fp } > { 1 } { \fp_set:Nn \l__benchtable_lbar_frac_fp { 1 } }
+    \dim_set:Nn \l__benchtable_lbar_fill_dim
+      { \fp_to_decimal:N \l__benchtable_lbar_frac_fp \l__benchtable_lbar_width_dim }
+    \dim_set:Nn \l__benchtable_lbar_rem_dim
+      { \l__benchtable_lbar_width_dim - \l__benchtable_lbar_fill_dim }
+    \tl_set:Nn \l_tmpa_tl
+      {
+        \mbox{%
+          {\color{\l__benchtable_lbar_color_tl}\rule[0.06em]{\l__benchtable_lbar_fill_dim}{\l__benchtable_lbar_height_dim}}%
+          {\color{benchtable-bartrack}\rule[0.06em]{\l__benchtable_lbar_rem_dim}{\l__benchtable_lbar_height_dim}}%
+        }
+      }
+    \bool_if:NTF \l__benchtable_lbar_label_bool
+      {
+        \tl_set:Nn \l_tmpb_tl
+          {
+            \__benchtable_apply_rank:Vn \l__benchtable_lbar_rank_tl
+              { #2 \tl_use:N \l__benchtable_lbar_unit_tl }
+          }
+        \str_if_eq:VnTF \l__benchtable_lbar_label_pos_tl { left }
+          { \mbox{\l_tmpb_tl \hspace{0.45em}\l_tmpa_tl} }
+          { \mbox{\l_tmpa_tl \hspace{0.45em}\l_tmpb_tl} }
+      }
+      { \l_tmpa_tl }
+    \group_end:
+  }
+
+% ============================================================================
+% 8. Domain formatters: cost, speedup, rank, and status badges
+% ============================================================================
+
+\tl_new:N \l__benchtable_cost_per_tl
+\tl_new:N \l__benchtable_cost_rank_tl
+\tl_new:N \l__benchtable_cost_curr_tl
+
+\keys_define:nn { benchtable / cost }
+  {
+    per      .tl_set:N = \l__benchtable_cost_per_tl,
+    per      .initial:n = {},
+    currency .tl_set:N = \l__benchtable_cost_curr_tl,
+    rank .choices:nn = { normal, best, second, worst }
+      { \tl_set_eq:NN \l__benchtable_cost_rank_tl \l_keys_choice_tl },
+    best   .meta:n = { rank = best },
+    second .meta:n = { rank = second },
+    worst  .meta:n = { rank = worst },
+  }
+
+\NewDocumentCommand \bmcost { O{} m }
+  {
+    \group_begin:
+    \tl_set_eq:NN \l__benchtable_cost_curr_tl \l__benchtable_currency_tl
+    \keys_set:nn { benchtable / cost } { per = {}, rank = normal, #1 }
+    \__benchtable_apply_rank:Vn \l__benchtable_cost_rank_tl
+      { \l__benchtable_cost_curr_tl #2 }
+    \tl_if_blank:VF \l__benchtable_cost_per_tl
+      { {\scriptsize\textcolor{benchtable-neu}{/\l__benchtable_cost_per_tl}} }
+    \group_end:
+  }
+
+\tl_new:N \l__benchtable_speed_rank_tl
+
+\keys_define:nn { benchtable / speedup }
+  {
+    rank .choices:nn = { normal, best, second, worst }
+      { \tl_set_eq:NN \l__benchtable_speed_rank_tl \l_keys_choice_tl },
+    best   .meta:n = { rank = best },
+    second .meta:n = { rank = second },
+    worst  .meta:n = { rank = worst },
+  }
+
+\NewDocumentCommand \bmspeedup { O{} m }
+  {
+    \group_begin:
+    \keys_set:nn { benchtable / speedup } { rank = normal, #1 }
+    \__benchtable_apply_rank:Vn \l__benchtable_speed_rank_tl
+      { #2\ensuremath{\times} }
+    \group_end:
+  }
+
+\NewDocumentCommand \bmrank { m }
+  {
+    \group_begin:
+    \setlength{\fboxsep}{1.5pt}
+    \str_case:nnF {#1}
+      {
+        { 1 } { \mbox{\colorbox{benchtable-gold-bg}{\textcolor{benchtable-gold-fg}{\scriptsize\bfseries\sffamily \#1}}} }
+        { 2 } { \mbox{\colorbox{benchtable-silver-bg}{\textcolor{benchtable-silver-fg}{\scriptsize\bfseries\sffamily \#2}}} }
+        { 3 } { \mbox{\colorbox{benchtable-bronze-bg}{\textcolor{benchtable-bronze-fg}{\scriptsize\bfseries\sffamily \#3}}} }
+      }
+      { \textcolor{benchtable-neu}{\scriptsize\sffamily \##1} }
+    \group_end:
+  }
+
+\tl_new:N \l__benchtable_badge_status_tl
+
+\keys_define:nn { benchtable / badge }
+  {
+    status .choices:nn = { pass, fail, warn, info, na }
+      { \tl_set_eq:NN \l__benchtable_badge_status_tl \l_keys_choice_tl },
+    status .initial:n = info,
+    pass .meta:n = { status = pass },
+    fail .meta:n = { status = fail },
+    warn .meta:n = { status = warn },
+    info .meta:n = { status = info },
+    na   .meta:n = { status = na },
+  }
+
+\NewDocumentCommand \bmbadge { O{} m }
+  {
+    \group_begin:
+    \keys_set:nn { benchtable / badge } { status = info, #1 }
+    \setlength{\fboxsep}{1.6pt}
+    \mbox{%
+      \colorbox{benchtable-\l__benchtable_badge_status_tl-bg}{%
+        \textcolor{benchtable-\l__benchtable_badge_status_tl-fg}{%
+          \scriptsize\bfseries\sffamily #2%
+        }%
+      }%
+    }
+    \group_end:
+  }
+
+\endinput
+%% End of file `benchtable.sty'.

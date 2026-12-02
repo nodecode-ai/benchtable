@@ -1,0 +1,425 @@
+%%
+%% benchtable.tex
+%% Documentation for the benchtable package (v0.1.0, 2026-12-02)
+%% Copyright (C) 2026 Foresight Labs
+%%
+%% This work may be distributed and/or modified under the
+%% conditions of the LaTeX Project Public License, either version 1.3c
+%% of this license or (at your option) any later version.
+%% The latest version of this license is in
+%%   https://www.latex-project.org/lppl.txt
+%% and version 1.3c or later is part of all distributions of LaTeX
+%% version 2008/05/04 or later.
+%%
+%% This work has the LPPL maintenance status `maintained'.
+%% The Current Maintainer of this work is Foresight Labs.
+%%
+
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm,top=2.2cm,bottom=2.3cm]{geometry}
+\usepackage{listings}
+\usepackage{siunitx}
+\usepackage[
+  colorlinks=true,
+  linkcolor=benchtable-barfill,
+  urlcolor=benchtable-barfill,
+  citecolor=benchtable-barfill,
+  pdftitle={benchtable: Publication-grade evaluation and benchmark tables},
+  pdfauthor={Foresight Labs},
+]{hyperref}
+\usepackage{benchtable}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+\definecolor{doc-codebg}{HTML}{F8FAFC}
+\definecolor{doc-codeborder}{HTML}{E2E8F0}
+\definecolor{doc-codekw}{HTML}{1D4ED8}
+\definecolor{doc-codecm}{HTML}{64748B}
+\definecolor{doc-rule}{HTML}{CBD5E1}
+
+\lstdefinestyle{texcode}{
+  language=[LaTeX]TeX,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{doc-codekw},
+  commentstyle=\color{doc-codecm}\itshape,
+  backgroundcolor=\color{doc-codebg},
+  frame=single,
+  rulecolor=\color{doc-codeborder},
+  framesep=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=6pt,
+  belowskip=8pt,
+}
+\lstset{style=texcode}
+
+\newcommand{\cmd}[1]{\texttt{\textbackslash #1}}
+\newcommand{\pkg}[1]{\textsf{#1}}
+\newcommand{\opt}[1]{\texttt{#1}}
+
+\begin{document}
+
+% Title header
+\begin{flushleft}
+  {\LARGE\bfseries\sffamily benchtable}\hfill
+  {\small\textcolor{benchtable-neu}{\texttt{v0.1.0} \textbar{} 2026-12-02}}\\[4pt]
+  {\large\textcolor{benchtable-neu}{Publication-grade evaluation and benchmark tables for \LaTeX}}\\[6pt]
+  {\small
+    Maintainer: \textbf{Foresight Labs} \quad\textbar\quad
+    Home page: \url{https://nodecode.ai/research} \quad\textbar\quad
+    License: LPPL 1.3c
+  }\\[4pt]
+  {\color{doc-rule}\rule{\linewidth}{0.8pt}}
+\end{flushleft}
+
+\vspace{2pt}
+\begin{abstract}
+\noindent
+Empirical papers in machine learning, autonomous agents, systems, and security repeatedly
+hand-format the same table primitives: bold best and underlined second-best entries,
+higher- vs.\ lower-is-better metric arrows and delta colors, multi-seed mean $\pm$ standard
+deviation calculations, asymmetric confidence intervals, compact inline score bars, and
+capability badges. \pkg{benchtable} provides a cohesive, zero-shell-escape \LaTeX3
+(\pkg{expl3}) package built on \pkg{booktabs} and \pkg{xcolor} that automates these
+primitives directly inside \LaTeX{} with full \texttt{pdflatex}, \texttt{lualatex}, and
+\texttt{xelatex} compatibility.
+\end{abstract}
+
+\vspace{-2pt}
+\tableofcontents
+\vspace{4pt}
+
+% ============================================================================
+\section{Overview and Installation}
+
+\pkg{benchtable} requires \LaTeX2e{} (2022-06-01 or newer) and four standard packages
+present in minimal \TeX{} Live installations and arXiv's build environment:
+\pkg{booktabs}, \pkg{xcolor}, \pkg{colortbl}, and \pkg{array}. It uses no external
+scripts, no \texttt{--shell-escape}, and no TikZ/PGF dependency.
+
+\begin{lstlisting}
+\usepackage{benchtable}
+% Or with global options:
+\usepackage[theme=okabe, digits=1, best-style=boldcolor]{benchtable}
+\end{lstlisting}
+
+Options can be changed at any point with \cmd{benchsetup\{...\}} or scoped locally to a
+single table via \cmd{begin\{benchtable\}[<options>]\{<col-spec>\}}.
+
+% ============================================================================
+\section{Quick Start}
+
+Table~\ref{tab:quickstart} demonstrates a complete benchmark leaderboard combining
+directional headers (\cmd{bmmetric}), section dividers (\cmd{bmgroup}, \cmd{bmgroup*}),
+baseline and highlighted rows (\cmd{bmbaseline}, \cmd{bmhighlight}), ranked scores
+(\cmd{bmscore}), automatic percentage and ratio comparisons (\cmd{bmcompare}), cost
+formatting (\cmd{bmcost}), and pure-vector inline bars (\cmd{bmbar}).
+
+\begin{table}[ht]
+\centering
+\caption{Sample agent harness benchmark rendered with \pkg{benchtable} (default \opt{color} theme).}
+\label{tab:quickstart}
+\vspace{4pt}
+\begin{benchtable}{lrrrrrl}
+  \textbf{System} &
+  \bmmetric[up,unit=\%]{Pass@1} &
+  \bmmetric[up]{$\Delta$ Base} &
+  \bmmetric[down,unit=USD]{Cost} &
+  \bmmetric[down]{Calls} &
+  \bmmetric[down]{Speedup} &
+  \bmmetric[up]{Profile} \\
+  \midrule
+  \bmgroup{7}{Reference baselines}
+  \bmbaseline Harness A (ref.) & \bmscore{71.4}[1.6] & \bmna & \bmcost{2.45} & 97 & \bmna & \bmbar[max=100]{71.4} \\
+  Harness B & \bmscore{78.2}[1.3] & \bmcompare[up,digits=1]{78.2}{71.4} & \bmcost{1.92} & 64 & \bmcompare[down,mode=ratio]{64}{97} & \bmbar[max=100]{78.2} \\
+  \bmgroup*{7}{Evaluated configurations}
+  Config C (compact) & \bmscore[second]{83.6}[1.1] & \bmcompare[up,digits=1]{83.6}{71.4} & \bmcost[second]{1.38} & 38 & \bmcompare[down,mode=ratio]{38}{97} & \bmbar[second,max=100]{83.6} \\
+  \bmhighlight Config D (full) & \bmscore[best]{86.9}[0.8] & \bmcompare[up,digits=1]{86.9}{71.4} & \bmcost[best]{1.04} & 21 & \bmcompare[down,mode=ratio]{21}{97} & \bmbar[best,max=100]{86.9} \\
+\end{benchtable}
+\end{table}
+
+The source code for Table~\ref{tab:quickstart}:
+
+\begin{lstlisting}
+\begin{benchtable}{lrrrrrl}
+  \textbf{System} &
+  \bmmetric[up,unit=\%]{Pass@1} &
+  \bmmetric[up]{$\Delta$ Base} &
+  \bmmetric[down,unit=USD]{Cost} &
+  \bmmetric[down]{Calls} &
+  \bmmetric[down]{Speedup} &
+  \bmmetric[up]{Profile} \\
+  \midrule
+  \bmgroup{7}{Reference baselines}
+  \bmbaseline Harness A (ref.) & \bmscore{71.4}[1.6] & \bmna & \bmcost{2.45} & 97 & \bmna
+    & \bmbar[max=100]{71.4} \\
+  Harness B & \bmscore{78.2}[1.3] & \bmcompare[up,digits=1]{78.2}{71.4} & \bmcost{1.92} & 64
+    & \bmcompare[down,mode=ratio]{64}{97} & \bmbar[max=100]{78.2} \\
+  \bmgroup*{7}{Evaluated configurations}
+  Config C (compact) & \bmscore[second]{83.6}[1.1] & \bmcompare[up,digits=1]{83.6}{71.4}
+    & \bmcost[second]{1.38} & 38 & \bmcompare[down,mode=ratio]{38}{97} & \bmbar[second,max=100]{83.6} \\
+  \bmhighlight Config D (full) & \bmscore[best]{86.9}[0.8] & \bmcompare[up,digits=1]{86.9}{71.4}
+    & \bmcost[best]{1.04} & 21 & \bmcompare[down,mode=ratio]{21}{97} & \bmbar[best,max=100]{86.9} \\
+\end{benchtable}
+\end{lstlisting}
+
+% ============================================================================
+\section{Multi-Seed Statistics and Confidence Intervals}
+
+Rather than recomputing mean and standard deviation in an external script every time an
+ablation seed is added, \cmd{bmseeds} accepts a comma-separated list of raw observations
+and evaluates the arithmetic mean, Bessel-corrected sample standard deviation
+($s = \sqrt{\sum (x_i - \bar{x})^2 / (n - 1)}$), minimum, and maximum directly in
+\pkg{expl3} 16-digit decimal floating point. Pass \opt{pop=true} for population standard
+deviation ($\div n$), and \opt{show=} \opt{pm}, \opt{minmax}, \opt{mean}, \opt{sd}, or
+\opt{n} to control output format. Shorthand wrappers \cmd{bmmean}, \cmd{bmsd}, and
+\cmd{bmminmax} are also provided. For precomputed bootstrap or credible intervals, use
+\cmd{bmci}.
+
+\begin{table}[ht]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\caption{Automatic multi-seed aggregation computed inside \LaTeX{} by \cmd{bmseeds} and bootstrap CIs via \cmd{bmci}.}
+\label{tab:seeds}
+\vspace{4pt}
+\begin{benchtable}{lrrrr}
+  \textbf{Run} &
+  \bmmetric[up]{Sample Mean $\pm$ SD} &
+  \bmmetric[up]{With Count} &
+  \bmmetric[up]{Min--Max Range} &
+  \bmmetric[up]{95\% Bootstrap CI} \\
+  \midrule
+  \bmbaseline 4-seed baseline &
+    \bmseeds{78.1, 79.4, 80.2, 80.7} &
+    \bmseeds[show=n]{78.1, 79.4, 80.2, 80.7} &
+    \bmminmax{78.1, 79.4, 80.2, 80.7} &
+    \bmci{79.6}{78.3}{80.6} \\
+  4-seed tuned &
+    \bmseeds[second]{82.4, 84.0, 84.6, 85.4} &
+    \bmseeds[show=n,second]{82.4, 84.0, 84.6, 85.4} &
+    \bmminmax[second]{82.4, 84.0, 84.6, 85.4} &
+    \bmci[second]{84.1}{82.8}{85.2} \\
+  \bmhighlight 5-seed best &
+    \bmseeds[best]{85.8, 86.4, 87.1, 87.3, 87.9} &
+    \bmseeds[show=n,best]{85.8, 86.4, 87.1, 87.3, 87.9} &
+    \bmminmax[best]{85.8, 86.4, 87.1, 87.3, 87.9} &
+    \bmci[best]{86.9}{86.0}{87.7} \\
+  Single seed ($n=1$) &
+    \bmseeds[digits=2]{74.5} &
+    \bmseeds[show=n,digits=2]{74.5} &
+    \bmminmax[digits=2]{74.5} &
+    \bmna \\
+\end{benchtable}
+\end{table}
+
+\begin{lstlisting}
+\bmseeds[best]{85.8, 86.4, 87.1, 87.3, 87.9}          % -> 86.9 +/- 0.8
+\bmseeds[pop=true,digits=2]{10, 20, 30}               % -> 20.00 +/- 8.16
+\bmseeds[show=minmax]{78.1, 79.4, 80.2, 80.7}         % -> 79.6 [78.1, 80.7]
+\bmci[best,unit=\%]{86.9}{86.0}{87.7}                 % -> 86.9% [86.0, 87.7]
+\end{lstlisting}
+
+% ============================================================================
+\section{Directional Deltas and Automated Comparisons}
+
+Evaluation tables mix higher-is-better metrics (accuracy, F1, pass rate) with
+lower-is-better metrics (cost, latency, error rate, tool calls). Both \cmd{bmdelta}
+and \cmd{bmcompare} accept \opt{up} (alias \opt{higher}, default) and \opt{down}
+(alias \opt{lower}) so improvements always receive the positive color and regressions
+receive the negative color.
+
+\begin{itemize}
+  \item \cmd{bmdelta[<opts>]\{<val>\}} preserves the input decimal precision unless
+        \opt{digits=<n>} is given, and normalizes \texttt{-0.0} to neutral \texttt{0.0}.
+  \item \cmd{bmcompare[<opts>]\{<a>\}\{<b>\}} computes the difference
+        (\opt{mode=diff}), percentage change (\opt{mode=pct}), or directional factor
+        (\opt{mode=ratio}) automatically in \pkg{expl3}, guarding division by zero with
+        \cmd{bmna}.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Directional polarity in \cmd{bmcompare} across \opt{diff}, \opt{pct}, and \opt{ratio} modes.}
+\label{tab:deltas}
+\vspace{4pt}
+\begin{benchtable}{lcrrrrr}
+  \textbf{Metric} & \textbf{Polarity} & \textbf{Baseline} & \textbf{Candidate} &
+  \textbf{Diff} & \textbf{Percent} & \textbf{Factor} \\
+  \midrule
+  Pass@1 (\%) & \opt{up} & 79.6 & 86.9 &
+    \bmcompare[up,digits=1]{86.9}{79.6} &
+    \bmcompare[up,pct,digits=1]{86.9}{79.6} &
+    \bmcompare[up,ratio,digits=2]{86.9}{79.6} \\
+  Cost per run (USD) & \opt{down} & 1.80 & 1.04 &
+    \bmcompare[down,digits=2]{1.04}{1.80} &
+    \bmcompare[down,pct,digits=1]{1.04}{1.80} &
+    \bmcompare[down,ratio,digits=1]{1.04}{1.80} \\
+  Model calls & \opt{down} & 97 & 21 &
+    \bmcompare[down,digits=0]{21}{97} &
+    \bmcompare[down,pct,digits=1]{21}{97} &
+    \bmcompare[down,ratio,digits=1]{21}{97} \\
+  P95 latency (s) & \opt{down} & 4.2 & 5.1 &
+    \bmcompare[down,digits=1]{5.1}{4.2} &
+    \bmcompare[down,pct,digits=1]{5.1}{4.2} &
+    \bmcompare[down,ratio,digits=2]{5.1}{4.2} \\
+  Regression check & \opt{up} & 82.0 & 79.5 &
+    \bmcompare[up,digits=1]{79.5}{82.0} &
+    \bmcompare[up,pct,digits=1]{79.5}{82.0} &
+    \bmcompare[up,ratio,digits=2]{79.5}{82.0} \\
+\end{benchtable}
+\end{table}
+
+% ============================================================================
+\section{Capability Matrices, Badges, Ranks, and Inline Score Bars}
+
+For system comparison tables, \pkg{benchtable} provides typographic rank pills
+(\cmd{bmrank}), status badges (\cmd{bmbadge} with \opt{pass}, \opt{fail}, \opt{warn},
+\opt{info}, \opt{na}), cost and multiplier helpers (\cmd{bmcost}, \cmd{bmspeedup}),
+and pure-rule horizontal bars (\cmd{bmbar}).
+
+\begin{table}[ht]
+\centering
+\caption{Capability and inference profile matrix using ranks, badges, costs, and inline bars.}
+\label{tab:matrix}
+\vspace{4pt}
+\begin{benchtable}{clcccrl}
+  \textbf{Rank} & \textbf{Endpoint} & \textbf{ZDR} & \textbf{Tool Use} & \textbf{EU Entity} &
+  \bmmetric[down,unit=USD/M]{Cached In} & \bmmetric[up]{Throughput Score} \\
+  \midrule
+  \bmhighlight \bmrank{1} & Endpoint Alpha & \bmbadge[pass]{PASS} & \bmbadge[pass]{NATIVE} & \bmbadge[info]{EU} &
+    \bmcost[best,per=M]{0.009} & \bmbar[best,max=100,unit=\%]{94.2} \\
+  \bmrank{2} & Endpoint Beta & \bmbadge[pass]{PASS} & \bmbadge[warn]{PARTIAL} & \bmbadge[info]{EU} &
+    \bmcost[second,per=M]{0.050} & \bmbar[second,max=100,unit=\%]{81.5} \\
+  \bmrank{3} & Endpoint Gamma & \bmbadge[warn]{OPT-IN} & \bmbadge[pass]{NATIVE} & \bmbadge[na]{NON-EU} &
+    \bmcost[per=M]{0.150} & \bmbar[max=100,unit=\%]{73.0} \\
+  \bmrank{4} & Endpoint Delta & \bmbadge[fail]{LOGS} & \bmbadge[fail]{NONE} & \bmbadge[na]{NON-EU} &
+    \bmcost[worst,per=M]{0.300} & \bmbar[worst,max=100,unit=\%]{48.6} \\
+\end{benchtable}
+\end{table}
+
+% ============================================================================
+\section{Built-in Themes and Styling Options}
+
+Five themes are included: \opt{color} (default), \opt{okabe} (Okabe--Ito colorblind-safe
+scientific palette), \opt{ocean} (navy and teal), and \opt{arxiv} / \opt{mono}
+(grayscale print-safe). Table~\ref{tab:themes} previews four themes side by side using
+local \texttt{benchtable} options.
+
+\begin{table}[ht]
+\centering
+\caption{Side-by-side comparison of built-in themes and \opt{best-style} / \opt{pm-style} options.}
+\label{tab:themes}
+\vspace{4pt}
+\begin{benchtable}[theme=color]{lrr}
+  \textbf{\opt{color}} & \bmmetric[up]{Acc} & \bmmetric[up]{$\Delta$} \\
+  \midrule
+  \bmbaseline Base & \bmscore{80.0}[1.1] & \bmna \\
+  \bmhighlight Best & \bmscore[best]{86.9}[0.8] & \bmcompare[up]{86.9}{80.0} \\
+  Drop & \bmscore[worst]{76.2} & \bmcompare[up]{76.2}{80.0} \\
+\end{benchtable}
+\hfill
+\begin{benchtable}[theme=okabe,best-style=boldcolor]{lrr}
+  \textbf{\opt{okabe}} & \bmmetric[up]{Acc} & \bmmetric[up]{$\Delta$} \\
+  \midrule
+  \bmbaseline Base & \bmscore{80.0}[1.1] & \bmna \\
+  \bmhighlight Best & \bmscore[best]{86.9}[0.8] & \bmcompare[up]{86.9}{80.0} \\
+  Drop & \bmscore[worst]{76.2} & \bmcompare[up]{76.2}{80.0} \\
+\end{benchtable}
+\hfill
+\begin{benchtable}[theme=arxiv,pm-style=script]{lrr}
+  \textbf{\opt{arxiv} (mono)} & \bmmetric[up]{Acc} & \bmmetric[up]{$\Delta$} \\
+  \midrule
+  \bmbaseline Base & \bmscore{80.0}[1.1] & \bmna \\
+  \bmhighlight Best & \bmscore[best]{86.9}[0.8] & \bmcompare[up]{86.9}{80.0} \\
+  Drop & \bmscore[worst]{76.2} & \bmcompare[up]{76.2}{80.0} \\
+\end{benchtable}
+\end{table}
+
+% ============================================================================
+\section{Command and Option Reference}
+
+\begin{table}[ht]
+\centering
+\caption{Global and per-table configuration keys accepted by \cmd{usepackage[...]} and \cmd{benchsetup\{...\}}.}
+\label{tab:options}
+\vspace{4pt}
+\begin{benchtable}{lll}
+  \textbf{Key} & \textbf{Default} & \textbf{Accepted values / description} \\
+  \midrule
+  \opt{theme}        & \opt{color}     & \opt{color}, \opt{okabe}, \opt{ocean}, \opt{arxiv}, \opt{mono} \\
+  \opt{digits}       & \opt{1}         & Decimal places for computed means, SDs, and comparisons \\
+  \opt{bar-width}    & \opt{2.6em}     & Total horizontal width of \cmd{bmbar} tracks \\
+  \opt{bar-height}   & \opt{0.56em}    & Vertical height of \cmd{bmbar} bars \\
+  \opt{bar-min}      & \opt{0}         & Lower clamp bound for \cmd{bmbar} \\
+  \opt{bar-max}      & \opt{100}       & Upper clamp bound for \cmd{bmbar} \\
+  \opt{best-style}   & \opt{bold}      & \opt{bold}, \opt{boldcolor}, \opt{color} \\
+  \opt{second-style} & \opt{underline} & \opt{underline}, \opt{italic}, \opt{none} \\
+  \opt{pm-style}     & \opt{inline}    & \opt{inline} ($86.9 \pm 0.8$) or \opt{script} ($86.9_{\pm 0.8}$) \\
+  \opt{row-stretch}  & \opt{1.18}      & Local \cmd{arraystretch} inside \texttt{benchtable} \\
+  \opt{currency}     & \opt{\textbackslash ensuremath\{\textbackslash\$\}} & Default currency symbol for \cmd{bmcost} \\
+  \opt{ci-brackets}  & \opt{square}    & \opt{square} (\texttt{[a, b]}) or \opt{paren} (\texttt{(a, b)}) \\
+  \opt{auto-rules}   & \opt{true}      & Emit \cmd{toprule} / \cmd{bottomrule} automatically \\
+  \opt{na-symbol}    & \opt{--}        & Placeholder rendered by \cmd{bmna} \\
+\end{benchtable}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{Public macros provided by \pkg{benchtable}.}
+\label{tab:macros}
+\vspace{4pt}
+\begin{benchtable}{l>{\raggedright\arraybackslash}p{10.6cm}}
+  \textbf{Command} & \textbf{Signature and purpose} \\
+  \midrule
+  \texttt{benchtable} & \texttt{\textbackslash begin\{benchtable\}[<keys>]\{<col-spec>\}} - \pkg{booktabs} tabular environment \\
+  \cmd{bmmetric}      & \texttt{\textbackslash bmmetric[up|down, unit=<str>, align=l|c|r]\{<label>\}} - header with arrow/unit \\
+  \cmd{bmgroup}       & \texttt{\textbackslash bmgroup[*]\{<ncols>\}\{<title>\}} - plain or shaded (\texttt{*}) section divider \\
+  \cmd{bmbaseline}    & Row highlight for reference baseline rows (expandable \cmd{rowcolor}) \\
+  \cmd{bmhighlight}   & Row highlight for proposed or featured methods (expandable \cmd{rowcolor}) \\
+  \cmd{bmscore}       & \texttt{\textbackslash bmscore[best|second|worst, unit=<str>]\{<val>\}[<sd>]} - ranked score \\
+  \cmd{bmci}          & \texttt{\textbackslash bmci[best|second|worst, brackets=square|paren]\{<val>\}\{<lo>\}\{<hi>\}} - CI \\
+  \cmd{bmseeds}       & \texttt{\textbackslash bmseeds[digits=<n>, pop, show=pm|minmax|mean|sd|n, ...]\{v1, v2, ...\}} \\
+  \cmd{bmmean}, \cmd{bmsd} & Shorthand wrappers around \cmd{bmseeds} (also \cmd{bmminmax}) \\
+  \cmd{bmdelta}       & \texttt{\textbackslash bmdelta[up|down, unit=<str>, parens, compact, digits=<n>]\{<val>\}} \\
+  \cmd{bmcompare}     & \texttt{\textbackslash bmcompare[up|down, diff|pct|ratio, digits=<n>, parens, compact]\{<a>\}\{<b>\}} \\
+  \cmd{bmbar}         & \texttt{\textbackslash bmbar[min=<fp>, max=<fp>, width=<dim>, color=<c>, label=true|false]\{<val>\}} \\
+  \cmd{bmcost}        & \texttt{\textbackslash bmcost[per=<unit>, currency=<sym>, best|second|worst]\{<val>\}} \\
+  \cmd{bmspeedup}     & \texttt{\textbackslash bmspeedup[best|second|worst]\{<factor>\}} - renders \texttt{<factor>}$\times$ \\
+  \cmd{bmrank}        & \texttt{\textbackslash bmrank\{<n>\}} - gold/silver/bronze pill for 1--3, subtle \texttt{\#n} for $n \ge 4$ \\
+  \cmd{bmbadge}       & \texttt{\textbackslash bmbadge[pass|fail|warn|info|na]\{<text>\}} - compact status pill \\
+  \cmd{bmna}          & Muted placeholder for missing or not-applicable cells \\
+\end{benchtable}
+\end{table}
+
+% ============================================================================
+\section{Interoperability, Customization, and License}
+
+\textbf{\pkg{siunitx} interoperability.} \pkg{benchtable} works alongside \pkg{siunitx}
+without macro conflicts. For example, writing
+\begin{lstlisting}
+\bmscore[best]{\num{12345.6}}[0.8]
+\end{lstlisting}
+renders cleanly as \bmscore[best]{\num{12345.6}}[0.8].
+
+\textbf{Customizing theme colors.} Every semantic color is registered under the
+\texttt{benchtable-} prefix (\texttt{pos}, \texttt{neg}, \texttt{neu}, \texttt{accent},
+\texttt{barfill}, \texttt{bartrack}, \texttt{baseline}, \texttt{highlight}, and
+\texttt{group}) and can be overridden via \cmd{definecolor} after loading the package or
+switching themes.
+
+\textbf{License and maintenance.} Copyright \textcopyright{} 2026 Foresight Labs.
+This work may be distributed and/or modified under the conditions of the \LaTeX{} Project
+Public License (LPPL), version 1.3c or later
+(\url{https://www.latex-project.org/lppl.txt}). Source code, automated tests, and issue
+tracking live at \url{https://github.com/nodecode-ai/benchtable}; related research reports
+are published at \url{https://nodecode.ai/research}.
+
+\end{document}
